@@ -1,0 +1,61 @@
+appId: ${APP_ID}
+name: "TC002 — Login: Valid 10-digit phone enables Continue and navigates to OTP"
+tags:
+  - smoke
+  - auth
+  - login
+
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC002_login_screen"
+
+# Continue button must be disabled before any input
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_button_disabled"
+
+# Enter valid 10-digit phone number
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "enter_phone"
+      PHONE_NUMBER: "${VALID_PHONE}"
+
+- takeScreenshot: "TC002_phone_entered"
+
+# Continue button must be enabled after valid input
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_continue_enabled"
+
+# Tap Continue — wait for OTP screen
+- tapOn:
+    id: "continue-btn"
+
+- runFlow:
+    file: ../../utils/loader_helper.yaml
+    env:
+      ACTION: "wait_loader_gone"
+      TIMEOUT_MS: "15000"
+
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC002_otp_screen_reached"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

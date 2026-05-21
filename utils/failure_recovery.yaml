@@ -1,0 +1,66 @@
+# failure_recovery — recovery strategies for unexpected states.
+# Use at the start of test teardown or before retry attempts.
+# Required env vars: ACTION
+#
+# Supported ACTION values:
+#   dismiss_any_modal    — dismiss any open modal/alert regardless of content
+#   go_back_to_login     — navigate back to login screen via back presses
+#   force_relaunch       — stop and relaunch the app (full reset)
+#   clear_and_relaunch   — clear app state and relaunch
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'dismiss_any_modal'}"
+    commands:
+      - runFlow:
+          when:
+            visible:
+              text: "OK"
+          commands:
+            - tapOn:
+                text: "OK"
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              text: "Cancel"
+          commands:
+            - tapOn:
+                text: "Cancel"
+            - waitForAnimationToEnd:
+                timeout: 1000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'go_back_to_login'}"
+    commands:
+      - repeat:
+          times: 5
+          commands:
+            - runFlow:
+                when:
+                  notVisible:
+                    text: "Partner Login"
+                commands:
+                  - back
+                  - waitForAnimationToEnd:
+                      timeout: 1000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'force_relaunch'}"
+    commands:
+      - stopApp
+      - launchApp
+
+- runFlow:
+    when:
+      true: "${ACTION == 'clear_and_relaunch'}"
+    commands:
+      - clearState
+      - launchApp
+      - waitForAnimationToEnd:
+          timeout: 2000

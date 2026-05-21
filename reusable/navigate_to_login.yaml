@@ -1,0 +1,19 @@
+# navigate_to_login — get from app launch to LoginScreen.
+# Handles the Welcome carousel and taps Get Started.
+# Precondition: app is freshly launched (clearState applied).
+
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "get-started-btn"
+    timeout: 10000
+- takeScreenshot: "navigate_to_login_welcome_screen"
+- tapOn:
+    id: "get-started-btn"
+- waitForAnimationToEnd:
+    timeout: 2000
+- extendedWaitUntil:
+    visible:
+      text: "Partner Login"
+    timeout: 8000

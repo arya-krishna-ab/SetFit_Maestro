@@ -1,0 +1,43 @@
+appId: "${APP_ID}"
+name: "TC001 — Welcome Screen: Elements visible and Get Started navigates to Login"
+tags:
+  - smoke
+  - sanity
+  - auth
+  - welcome
+
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Assert all welcome screen elements are rendered
+- runFlow:
+    file: ../../pages/WelcomePage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC001_welcome_loaded"
+
+# Carousel is active
+- runFlow:
+    file: ../../pages/WelcomePage.yaml
+    env:
+      ACTION: "assert_carousel"
+
+- takeScreenshot: "TC001_carousel_visible"
+
+# Tap Get Started — must navigate to LoginScreen
+- runFlow:
+    file: ../../pages/WelcomePage.yaml
+    env:
+      ACTION: "tap_get_started"
+
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC001_login_reached"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

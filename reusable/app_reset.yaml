@@ -1,0 +1,9 @@
+# app_reset — soft reset without full clear (preserves OS-level permissions).
+# Use when you need to restart the app mid-test without losing device permissions.
+
+appId: ${APP_ID}
+---
+- stopApp
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 3000

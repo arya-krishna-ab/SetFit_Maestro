@@ -1,0 +1,26 @@
+# PROD Environment — production smoke tests only. No destructive operations.
+# WARNING: Only smoke-tagged tests must run against production.
+
+environment: prod
+
+api:
+  base_url: "https://api.setfit.app/api"
+
+app:
+  android_id: "com.setfit.partnerapp"
+  ios_id: "com.setfit.partnerapp"
+
+test_data:
+  valid_phone: "${PROD_VALID_PHONE}"
+  valid_otp: "${PROD_VALID_OTP}"
+  new_user_phone: ""
+  multi_gym_phone: ""
+
+flags:
+  skip_animations: false
+  enable_video_recording: false
+  verbose_logging: false
+
+# Only smoke tests are permitted in production
+allowed_tags:
+  - smoke

@@ -1,0 +1,14 @@
+appId: ${APP_ID}
+name: "Auth — Smoke Suite: Critical path tests run on every build"
+tags:
+  - smoke
+
+---
+- runFlow:
+    file: ../TC001_welcome_screen.yaml
+
+- runFlow:
+    file: ../TC002_login_valid_phone.yaml
+
+- runFlow:
+    file: ../TC004_otp_verification_success.yaml

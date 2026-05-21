@@ -1,0 +1,26 @@
+appId: ${APP_ID}
+name: "Auth — Regression Suite: Full coverage, runs on PRs and nightly"
+tags:
+  - regression
+
+---
+- runFlow:
+    file: ../TC001_welcome_screen.yaml
+
+- runFlow:
+    file: ../TC002_login_valid_phone.yaml
+
+- runFlow:
+    file: ../TC003_login_invalid_phone.yaml
+
+- runFlow:
+    file: ../TC004_otp_verification_success.yaml
+
+- runFlow:
+    file: ../TC005_otp_verification_invalid.yaml
+
+- runFlow:
+    file: ../TC006_otp_resend.yaml
+
+- runFlow:
+    file: ../TC007_back_navigation_otp.yaml

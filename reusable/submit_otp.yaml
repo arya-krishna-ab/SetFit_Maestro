@@ -1,0 +1,30 @@
+# submit_otp — enter a 6-digit OTP on OtpVerificationScreen.
+# Required env vars: OTP_CODE (exactly 6 digits, e.g. "123456")
+# Precondition: OtpVerificationScreen is visible.
+# Postcondition: Verification API call in flight, loader has cleared.
+
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      text: "Verify Phone Number"
+    timeout: 10000
+- takeScreenshot: "submit_otp_screen_loaded"
+
+# OtpVerificationScreen auto-advances focus per keystroke and auto-submits
+# when all 6 digits are filled (OtpVerificationScreen.tsx:159-166), so we
+# tap the first box once and dispatch the full code in a single inputText.
+# Do NOT call `hideKeyboard` here: on Android it sends KEYCODE_BACK, and
+# because handleVerifyOtp already dismisses the keyboard itself
+# (OtpVerificationScreen.tsx:91), the back press pops the screen back
+# to Login and the verification appears to "redirect back to OTP".
+- tapOn:
+    id: "otp-input-0"
+- inputText: "${OTP_CODE}"
+- takeScreenshot: "submit_otp_entered"
+
+# Wait for the auto-submitted verification API call to finish.
+- extendedWaitUntil:
+    notVisible:
+      id: "activity-indicator"
+    timeout: 15000

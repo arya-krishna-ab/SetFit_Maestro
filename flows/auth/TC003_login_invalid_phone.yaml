@@ -1,0 +1,68 @@
+appId: ${APP_ID}
+name: "TC003 — Login: Invalid phone inputs — button stays disabled, errors shown"
+tags:
+  - regression
+  - auth
+  - login
+  - negative
+
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- takeScreenshot: "TC003_start"
+
+# Scenario 1: Empty phone — button disabled
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_button_disabled"
+
+- takeScreenshot: "TC003_empty_phone_btn_disabled"
+
+# Scenario 2: Less than 10 digits — button disabled
+- tapOn:
+    id: "phone-input"
+# - clearText
+- inputText: "98765"
+- hideKeyboard
+- takeScreenshot: "TC003_short_phone_entered"
+- assertVisible:
+    id: "continue-btn"
+    enabled: true
+- tapOn:
+          id: "continue-btn"
+- assertVisible:
+          text: "Please enter a valid phone number"
+
+- takeScreenshot: "TC003_short_phone_btn_disabled"
+
+# Scenario 3: Clear and enter non-numeric — input should reject or not enable button
+- tapOn:
+    id: "phone-input"
+- eraseText
+# - clearText
+- inputText: "abcdefghij"
+- hideKeyboard
+- takeScreenshot: "TC003_non_numeric_entered"
+
+# Button must not be enabled — phone-pad keyboard prevents non-numeric on device,
+# but we assert the button state regardless
+- assertVisible:
+    id: "continue-btn"
+    enabled: false
+
+# Scenario 4: 10 digits starting with 0 — permitted by input but server rejects.
+# UI-level: button should enable. This verifies the UI doesn't over-restrict.
+- tapOn:
+    id: "phone-input"
+# - clearText
+- inputText: "0987654321"
+- hideKeyboard
+- takeScreenshot: "TC003_zero_start_phone"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

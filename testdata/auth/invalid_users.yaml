@@ -1,0 +1,41 @@
+# Invalid input data for negative test scenarios.
+# These are safe to commit — they represent invalid/boundary inputs, not real credentials.
+
+phone_inputs:
+  empty: ""
+  too_short: "98765"
+  too_long: "98765432101"
+  non_numeric: "abcdefghij"
+  special_chars: "9876!@#$%^"
+  with_spaces: "987 654 321"
+  with_dashes: "987-654-321"
+  all_zeros: "0000000000"
+  single_digit: "9"
+
+otp_inputs:
+  empty: ""
+  too_short: "12345"
+  wrong_otp: "000000"
+  all_zeros: "000000"
+  non_numeric: "abcdef"
+  with_spaces: "12 34 56"
+
+validation_messages:
+  phone_invalid: "Please enter a valid phone number"
+  phone_digits: "Please enter a valid 10-digit phone number"
+  otp_wrong: "Invalid OTP"
+
+expected_behaviors:
+  empty_phone:
+    continue_btn_disabled: true
+    error_shown: false
+
+  short_phone:
+    continue_btn_disabled: true
+
+  wrong_otp:
+    otp_error_state: true
+    stays_on_otp_screen: true
+
+  expired_otp:
+    resend_btn_visible: true

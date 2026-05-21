@@ -1,0 +1,19 @@
+# UAT Environment — user acceptance testing against staging servers.
+
+environment: uat
+
+api:
+  base_url: "https://api-staging.setfit.app/api"
+
+app:
+  android_id: "com.setfit.partnerapp"
+  ios_id: "com.setfit.partnerapp"
+
+test_data:
+  valid_phone: "${UAT_VALID_PHONE}"
+  valid_otp: "${UAT_VALID_OTP}"
+
+flags:
+  skip_animations: false
+  enable_video_recording: true
+  verbose_logging: false

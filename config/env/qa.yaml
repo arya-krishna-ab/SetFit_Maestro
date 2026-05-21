@@ -1,0 +1,19 @@
+# QA Environment — internal testing against QA API servers.
+
+environment: qa
+
+api:
+  base_url: "https://api-qa.setfit.app/api"
+
+app:
+  android_id: "com.setfit.partnerapp.qa"
+  ios_id: "com.setfit.partnerapp.qa"
+
+test_data:
+  valid_phone: "${QA_VALID_PHONE}"
+  valid_otp: "${QA_VALID_OTP}"
+
+flags:
+  skip_animations: true
+  enable_video_recording: false
+  verbose_logging: true

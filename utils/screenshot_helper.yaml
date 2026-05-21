@@ -1,0 +1,21 @@
+# screenshot_helper — capture screenshots for evidence and failure diagnostics.
+# Required env vars: SCREENSHOT_NAME
+# Optional env vars: ACTION (default: capture)
+#
+# Supported ACTION values:
+#   capture           — take a named screenshot
+#   capture_on_step   — take screenshot + log step label (STEP_LABEL required)
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'capture' || ACTION == ''}"
+    commands:
+      - takeScreenshot: "${SCREENSHOT_NAME}"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'capture_on_step'}"
+    commands:
+      - takeScreenshot: "${SCREENSHOT_NAME}_${STEP_LABEL}"

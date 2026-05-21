@@ -1,0 +1,52 @@
+appId: ${APP_ID}
+name: "TC004 — OTP: Correct 6-digit OTP verifies and navigates to authenticated state"
+tags:
+  - smoke
+  - auth
+  - otp
+
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../reusable/enter_phone_number.yaml
+    env:
+      PHONE_NUMBER: "${VALID_PHONE}"
+
+# OTP screen must be loaded
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+# Verify button must be disabled before any OTP input
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "assert_verify_disabled"
+
+- takeScreenshot: "TC004_otp_screen_clean"
+
+# Enter valid OTP — OtpVerificationScreen auto-verifies the moment all
+# 6 digits are filled (OtpVerificationScreen.tsx:163-166), so no separate
+# tap on the Verify button is required for the happy path.
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "enter_otp"
+      OTP_CODE: "${VALID_OTP}"
+
+- takeScreenshot: "TC004_otp_entered"
+
+# After successful OTP: must NOT be on OTP screen anymore
+- assertNotVisible:
+    text: "Verify Phone Number"
+
+- takeScreenshot: "TC004_otp_verified_navigated"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

@@ -1,0 +1,24 @@
+# Android platform overrides
+
+platform: android
+
+app:
+  id: "${ANDROID_APP_ID}"
+
+launch_arguments:
+  - "MAESTRO_ANDROID=true"
+
+# Android-specific selectors use resource-id or content-desc
+# testID in React Native maps to resource-id on Android: "<package>:id/<testID>"
+# We reference by testID value directly — Maestro handles the mapping.
+
+gestures:
+  swipe_duration_ms: 400
+  long_press_ms: 800
+
+keyboard:
+  type: "software"
+  dismiss_gesture: "swipe_down"
+
+permissions:
+  - android.permission.READ_PHONE_STATE

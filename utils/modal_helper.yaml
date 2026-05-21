@@ -1,0 +1,68 @@
+# modal_helper — handle modals, alerts, and dialogs.
+# Required env vars: ACTION
+# Optional env vars: MODAL_ID, MODAL_TEXT, BUTTON_TEXT
+#
+# Supported ACTION values:
+#   assert_modal_visible  — assert modal is shown (MODAL_ID or MODAL_TEXT)
+#   dismiss_modal_ok      — tap OK to dismiss modal
+#   dismiss_modal_cancel  — tap Cancel to dismiss modal
+#   dismiss_modal_custom  — tap custom button (BUTTON_TEXT required)
+#   assert_modal_gone     — assert modal has been dismissed
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_modal_visible' && MODAL_ID != ''}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "${MODAL_ID}"
+          timeout: 8000
+      - assertVisible:
+          id: "${MODAL_ID}"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_modal_visible' && MODAL_TEXT != ''}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "${MODAL_TEXT}"
+          timeout: 8000
+      - assertVisible:
+          text: "${MODAL_TEXT}"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'dismiss_modal_ok'}"
+    commands:
+      - tapOn:
+          text: "OK"
+      - waitForAnimationToEnd:
+          timeout: 1500
+
+- runFlow:
+    when:
+      true: "${ACTION == 'dismiss_modal_cancel'}"
+    commands:
+      - tapOn:
+          text: "Cancel"
+      - waitForAnimationToEnd:
+          timeout: 1500
+
+- runFlow:
+    when:
+      true: "${ACTION == 'dismiss_modal_custom'}"
+    commands:
+      - tapOn:
+          text: "${BUTTON_TEXT}"
+      - waitForAnimationToEnd:
+          timeout: 1500
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_modal_gone' && MODAL_ID != ''}"
+    commands:
+      - assertNotVisible:
+          id: "${MODAL_ID}"

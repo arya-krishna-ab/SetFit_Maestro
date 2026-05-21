@@ -1,0 +1,11 @@
+# app_launch — standard app launch with state reset.
+# Clears app state to guarantee a clean slate before each test.
+# Every test that needs a fresh start should begin with this flow.
+
+appId: ${APP_ID}
+---
+- clearState
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 3000

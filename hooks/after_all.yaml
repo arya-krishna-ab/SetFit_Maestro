@@ -1,0 +1,7 @@
+# after_all — suite-level teardown after the entire test run.
+# Stops the app and captures any remaining state.
+
+appId: ${APP_ID}
+---
+- takeScreenshot: "after_all_suite_complete"
+- stopApp

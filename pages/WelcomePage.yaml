@@ -1,0 +1,51 @@
+# WelcomePage — actions and assertions for WelcomeCarouselScreen.
+# Usage: runFlow with ACTION env var to select which operation to perform.
+#
+# Supported ACTION values:
+#   assert_loaded      — verify welcome screen is fully rendered
+#   tap_get_started    — tap the Get Started button
+#   assert_carousel    — verify carousel is visible and cycling
+#   full_welcome       — assert loaded + tap get started
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_loaded' || ACTION == 'full_welcome'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "get-started-btn"
+          timeout: 8000
+      - assertVisible:
+          id: "get-started-btn"
+      - assertVisible:
+          text: "Get Started"
+      - assertVisible:
+          text: "Gym Partner"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_carousel'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "get-started-btn"
+          timeout: 8000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - assertVisible:
+          id: "get-started-btn"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_get_started' || ACTION == 'full_welcome'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "get-started-btn"
+          timeout: 8000
+      - tapOn:
+          id: "get-started-btn"
+      - waitForAnimationToEnd:
+          timeout: 2000

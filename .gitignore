@@ -1,0 +1,17 @@
+# Environment files with secrets
+.env.qa
+.env.uat
+.env.prod
+
+# Runtime output
+reports/*.xml
+reports/*.html
+screenshots/*.png
+screenshots/*.jpg
+logs/*.log
+logs/*.txt
+
+# Keep directory structure
+!reports/.gitkeep
+!screenshots/.gitkeep
+!logs/.gitkeep

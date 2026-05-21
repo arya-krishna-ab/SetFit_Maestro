@@ -1,0 +1,22 @@
+# keyboard_helper — handle software keyboard interactions.
+# Required env vars: ACTION
+#
+# Supported ACTION values:
+#   dismiss           — hide the software keyboard
+#   dismiss_and_wait  — hide keyboard + wait for animation
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'dismiss'}"
+    commands:
+      - hideKeyboard
+
+- runFlow:
+    when:
+      true: "${ACTION == 'dismiss_and_wait'}"
+    commands:
+      - hideKeyboard
+      - waitForAnimationToEnd:
+          timeout: 500

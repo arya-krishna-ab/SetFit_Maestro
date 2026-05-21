@@ -1,0 +1,10 @@
+# Valid user test data for authentication flows.
+# Actual phone numbers and OTPs are injected at runtime via environment variables.
+# These are data descriptors, not literals — avoids secrets in source control.
+
+users:
+  existing_single_gym:
+    description: "Existing partner with one gym — goes straight to Dashboard"
+    phone_env_var: "VALID_PHONE_SINGLE"
+    otp_env_var: "VALID_OTP"
+    expected_destination: "Dashboard"

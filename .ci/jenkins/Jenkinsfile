@@ -1,0 +1,124 @@
+// SetFit Partner — Maestro E2E Jenkins Pipeline
+// Supports both Android and iOS in parallel with environment selection.
+
+pipeline {
+    agent none
+
+    parameters {
+        choice(name: 'SUITE',       choices: ['smoke', 'sanity', 'regression'], description: 'Test suite')
+        choice(name: 'ENVIRONMENT', choices: ['qa', 'uat', 'prod'],             description: 'Target environment')
+        choice(name: 'PLATFORM',    choices: ['both', 'android', 'ios'],        description: 'Platform')
+    }
+
+    options {
+        timeout(time: 90, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '10'))
+        timestamps()
+    }
+
+    environment {
+        MAESTRO_VERSION = '1.38.0'
+        ANDROID_API_LEVEL = '34'
+    }
+
+    stages {
+        stage('Checkout') {
+            agent { label 'any' }
+            steps {
+                checkout scm
+                stash includes: '**', name: 'source'
+            }
+        }
+
+        stage('E2E Tests') {
+            parallel {
+                stage('Android') {
+                    when {
+                        expression { params.PLATFORM == 'android' || params.PLATFORM == 'both' }
+                    }
+                    agent { label 'android-emulator' }
+                    steps {
+                        unstash 'source'
+                        script {
+                            withCredentials([
+                                string(credentialsId: "ANDROID_APP_ID_${params.ENVIRONMENT.toUpperCase()}", variable: 'ANDROID_APP_ID'),
+                                string(credentialsId: "${params.ENVIRONMENT.toUpperCase()}_VALID_PHONE",   variable: 'VALID_PHONE'),
+                                string(credentialsId: "${params.ENVIRONMENT.toUpperCase()}_VALID_OTP",     variable: 'VALID_OTP')
+                            ]) {
+                                sh '''
+                                    # Install Maestro if not cached
+                                    if ! command -v maestro &>/dev/null; then
+                                        curl -fsSL "https://get.maestro.mobile.dev" | bash
+                                        export PATH="$HOME/.maestro/bin:$PATH"
+                                    fi
+
+                                    cd maestro
+                                    maestro test \
+                                        --format junit \
+                                        --output reports/android_${SUITE}_results.xml \
+                                        --env APP_ID="$ANDROID_APP_ID" \
+                                        --env VALID_PHONE="$VALID_PHONE" \
+                                        --env VALID_OTP="$VALID_OTP" \
+                                        flows/auth/suites/${SUITE}.yaml
+                                '''
+                            }
+                        }
+                    }
+                    post {
+                        always {
+                            junit 'maestro/reports/android_*.xml'
+                            archiveArtifacts artifacts: 'maestro/reports/**, maestro/screenshots/**, maestro/logs/**', allowEmptyArchive: true
+                        }
+                    }
+                }
+
+                stage('iOS') {
+                    when {
+                        expression { params.PLATFORM == 'ios' || params.PLATFORM == 'both' }
+                    }
+                    agent { label 'macos-xcode' }
+                    steps {
+                        unstash 'source'
+                        script {
+                            withCredentials([
+                                string(credentialsId: "IOS_APP_ID_${params.ENVIRONMENT.toUpperCase()}", variable: 'IOS_APP_ID'),
+                                string(credentialsId: "${params.ENVIRONMENT.toUpperCase()}_VALID_PHONE",  variable: 'VALID_PHONE'),
+                                string(credentialsId: "${params.ENVIRONMENT.toUpperCase()}_VALID_OTP",    variable: 'VALID_OTP')
+                            ]) {
+                                sh '''
+                                    if ! command -v maestro &>/dev/null; then
+                                        curl -fsSL "https://get.maestro.mobile.dev" | bash
+                                        export PATH="$HOME/.maestro/bin:$PATH"
+                                    fi
+
+                                    cd maestro
+                                    maestro test \
+                                        --format junit \
+                                        --output reports/ios_${SUITE}_results.xml \
+                                        --env APP_ID="$IOS_APP_ID" \
+                                        --env VALID_PHONE="$VALID_PHONE" \
+                                        --env VALID_OTP="$VALID_OTP" \
+                                        flows/auth/suites/${SUITE}.yaml
+                                '''
+                            }
+                        }
+                    }
+                    post {
+                        always {
+                            junit 'maestro/reports/ios_*.xml'
+                            archiveArtifacts artifacts: 'maestro/reports/**, maestro/screenshots/**, maestro/logs/**', allowEmptyArchive: true
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        failure {
+            mail to: "${env.CHANGE_AUTHOR_EMAIL ?: 'qa-team@setfit.app'}",
+                 subject: "Maestro E2E FAILED — ${params.SUITE} on ${params.ENVIRONMENT} [${env.BUILD_NUMBER}]",
+                 body: "Build URL: ${env.BUILD_URL}\nCheck the artifacts for screenshots and logs."
+        }
+    }
+}

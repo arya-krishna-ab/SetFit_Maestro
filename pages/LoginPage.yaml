@@ -1,0 +1,90 @@
+# LoginPage — actions and assertions for LoginScreen.
+# Required env vars: ACTION
+# Optional env vars: PHONE_NUMBER (required for enter_phone, tap_continue, full_login)
+#
+# Supported ACTION values:
+#   assert_loaded         — verify login screen elements
+#   enter_phone           — clear + type phone number (PHONE_NUMBER)
+#   tap_continue          — enter phone + tap continue button
+#   assert_button_disabled — verify continue btn is disabled when no phone entered
+#   assert_phone_error    — verify phone validation error is shown
+#   assert_continue_enabled — verify button enables after valid phone
+#   full_login            — enter phone + tap continue + wait for OTP screen
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_loaded'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "Partner Login"
+          timeout: 8000
+      - assertVisible:
+          text: "Partner Login"
+      - assertVisible:
+          text: "Enter your registered phone number"
+      - assertVisible:
+          id: "phone-input"
+      - assertVisible:
+          id: "continue-btn"
+      - assertVisible:
+          text: "+91"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'enter_phone'}"
+    commands:
+      - tapOn:
+          id: "phone-input"
+      - eraseText
+      - inputText: "${PHONE_NUMBER}"
+      - hideKeyboard
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_continue' || ACTION == 'full_login'}"
+    commands:
+      - tapOn:
+          id: "phone-input"
+      - eraseText
+      - inputText: "${PHONE_NUMBER}"
+      - hideKeyboard
+      - tapOn:
+          id: "continue-btn"
+      - runFlow:
+          when:
+            true: "${ACTION == 'full_login'}"
+          commands:
+            - extendedWaitUntil:
+                visible:
+                  text: "Verify Phone Number"
+                timeout: 15000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_button_disabled'}"
+    commands:
+      - assertVisible:
+          id: "continue-btn"
+          enabled: false
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_phone_error'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "Please enter a valid"
+          timeout: 5000
+      - assertVisible:
+          text: "Please enter a valid"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_continue_enabled'}"
+    commands:
+      - assertVisible:
+          id: "continue-btn"
+          enabled: true

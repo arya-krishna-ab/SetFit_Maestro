@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+name: "Auth — Sanity Suite: Minimal happy path, runs pre-deployment"
+tags:
+  - sanity
+
+---
+- runFlow:
+    file: ../TC001_welcome_screen.yaml

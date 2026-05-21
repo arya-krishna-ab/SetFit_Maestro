@@ -1,0 +1,14 @@
+# before_all — suite-level setup before the entire test run.
+# Validates the app is installable and device is ready.
+# Run once per CI job, not per test.
+
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "get-started-btn"
+    timeout: 15000
+- takeScreenshot: "before_all_app_ready"
+- stopApp

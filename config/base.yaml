@@ -1,0 +1,43 @@
+# Base configuration — shared across all environments and platforms.
+# Override values in env/<environment>.yaml and platforms/<platform>.yaml.
+
+framework:
+  name: SetFit Partner App — Maestro E2E
+  version: "1.0.0"
+
+app:
+  android_id: "${ANDROID_APP_ID}"
+  ios_id: "${IOS_APP_ID}"
+  app_id: "${APP_ID}"          # Set to android_id or ios_id by the runner script
+
+timeouts:
+  default_wait_ms: 5000
+  animation_wait_ms: 2000
+  network_wait_ms: 15000
+  otp_timer_seconds: 60
+  loader_timeout_ms: 10000
+  screen_transition_ms: 3000
+
+retries:
+  max_attempts: 3
+  backoff_ms: 1000
+
+otp:
+  length: 6
+  default_timer_seconds: 60
+
+phone:
+  country_code: "+91"
+  valid_length: 10
+
+screenshots:
+  on_failure: true
+  directory: "./screenshots"
+
+logs:
+  directory: "./logs"
+  level: "INFO"
+
+reports:
+  output_format: "junit"
+  output_directory: "./reports"

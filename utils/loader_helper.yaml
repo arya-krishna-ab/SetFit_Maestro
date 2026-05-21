@@ -1,0 +1,37 @@
+# loader_helper — handle loading spinners and skeleton states.
+# Prevents flaky assertions by waiting for async operations to complete.
+# Required env vars: ACTION
+# Optional env vars: TIMEOUT_MS (default: 10000)
+#
+# Supported ACTION values:
+#   wait_loader_gone   — wait until ActivityIndicator disappears
+#   assert_loader      — assert loader is currently visible (e.g. button tap test)
+#   wait_btn_not_loading — wait until a specific button stops loading (BTN_ID required)
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'wait_loader_gone'}"
+    commands:
+      - extendedWaitUntil:
+          notVisible:
+            id: "activity-indicator"
+          timeout: ${TIMEOUT_MS}
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_loader'}"
+    commands:
+      - assertVisible:
+          id: "activity-indicator"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'wait_btn_not_loading'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "${BTN_ID}"
+            enabled: true
+          timeout: ${TIMEOUT_MS}

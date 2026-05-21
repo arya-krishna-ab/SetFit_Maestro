@@ -1,0 +1,8 @@
+# after_each — runs after every test flow (teardown).
+# Captures final state screenshot and stops the app cleanly.
+# Include as the last runFlow in every test case.
+
+appId: ${APP_ID}
+---
+- takeScreenshot: "after_each_final_state"
+- stopApp

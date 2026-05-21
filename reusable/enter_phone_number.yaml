@@ -1,0 +1,28 @@
+# enter_phone_number — enter a phone number on LoginScreen and tap Continue.
+# Required env vars: PHONE_NUMBER (10-digit, without country code)
+# Precondition: LoginScreen is visible.
+# Postcondition: OTP screen navigation triggered (OtpVerificationScreen loading).
+
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "phone-input"
+    timeout: 8000
+- tapOn:
+    id: "phone-input"
+# - clearText
+- inputText: "${PHONE_NUMBER}"
+- hideKeyboard
+- takeScreenshot: "enter_phone_number_filled"
+- extendedWaitUntil:
+    visible:
+      id: "continue-btn"
+      enabled: true
+    timeout: 3000
+- tapOn:
+    id: "continue-btn"
+- extendedWaitUntil:
+    notVisible:
+      id: "activity-indicator"
+    timeout: 15000

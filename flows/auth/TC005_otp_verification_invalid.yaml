@@ -1,0 +1,77 @@
+appId: ${APP_ID}
+name: "TC005 — OTP: Wrong OTP shows error state and keeps user on OTP screen"
+tags:
+  - regression
+  - auth
+  - otp
+  - negative
+
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../reusable/enter_phone_number.yaml
+    env:
+      PHONE_NUMBER: "${VALID_PHONE}"
+
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC005_otp_screen_clean"
+
+# Enter wrong OTP
+- tapOn:
+    id: "otp-input-0"
+- inputText: "0"
+- tapOn:
+    id: "otp-input-1"
+- inputText: "0"
+- tapOn:
+    id: "otp-input-2"
+- inputText: "0"
+- tapOn:
+    id: "otp-input-3"
+- inputText: "0"
+- tapOn:
+    id: "otp-input-4"
+- inputText: "0"
+- tapOn:
+    id: "otp-input-5"
+- inputText: "0"
+# - hideKeyboard
+
+- takeScreenshot: "TC005_wrong_otp_entered"
+
+- tapOn:
+    id: "verify-btn"
+
+# - runFlow:
+#     file: ../../utils/loader_helper.yaml
+#     env:
+#       ACTION: "wait_loader_gone"
+#       TIMEOUT_MS: "15000"
+
+# - waitForAnimationToEnd:
+#     timeout: 2000
+
+# Must still be on OTP screen after wrong code
+- assertVisible:
+    text: "Verify Phone Number"
+
+- takeScreenshot: "TC005_wrong_otp_error_shown"
+
+# Verify button must be re-enabled for retry
+- extendedWaitUntil:
+    visible:
+      id: "verify-btn"
+      enabled: true
+    timeout: 5000
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

@@ -1,0 +1,62 @@
+appId: ${APP_ID}
+name: "TC007 — Navigation: Back from OTP screen returns to Login with phone cleared"
+tags:
+  - regression
+  - auth
+  - navigation
+  - otp
+
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../reusable/enter_phone_number.yaml
+    env:
+      PHONE_NUMBER: "${VALID_PHONE}"
+
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC007_on_otp_screen"
+
+# Press device back button
+- back
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Must return to login screen
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC007_back_to_login"
+
+# Phone input should be visible and editable
+- assertVisible:
+    id: "phone-input"
+
+# User can re-enter a different phone number
+- tapOn:
+    id: "phone-input"
+# - clearText
+- inputText: "${VALID_PHONE}"
+- hideKeyboard
+
+- extendedWaitUntil:
+    visible:
+      id: "continue-btn"
+      enabled: true
+    timeout: 3000
+
+- takeScreenshot: "TC007_can_reenter_phone"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

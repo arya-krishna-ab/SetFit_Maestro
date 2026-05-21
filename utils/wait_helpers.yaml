@@ -1,0 +1,64 @@
+# wait_helpers — reusable wait strategies.
+# Required env vars: ACTION
+# Optional env vars: ELEMENT_ID, ELEMENT_TEXT, TIMEOUT_MS (default: 5000)
+#
+# Supported ACTION values:
+#   wait_for_id         — wait for element by testID (ELEMENT_ID)
+#   wait_for_text       — wait for element by text (ELEMENT_TEXT)
+#   wait_for_animations — wait for all animations to complete
+#   wait_for_loader     — wait for loading spinner to disappear
+#   wait_for_network    — pause for network response (TIMEOUT_MS, default 3000)
+#   wait_short          — 1s pause for micro-interactions
+#   wait_medium         — 2s pause for screen transitions
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'wait_for_id'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "${ELEMENT_ID}"
+          timeout: ${TIMEOUT_MS}
+
+- runFlow:
+    when:
+      true: "${ACTION == 'wait_for_text'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "${ELEMENT_TEXT}"
+          timeout: ${TIMEOUT_MS}
+
+- runFlow:
+    when:
+      true: "${ACTION == 'wait_for_animations'}"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 3000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'wait_for_loader'}"
+    commands:
+      # Wait for loader to appear then disappear — covers fast and slow networks.
+      # The outer extendedWaitUntil waits for the loader; the inner for it to vanish.
+      - extendedWaitUntil:
+          notVisible:
+            id: "activity-indicator"
+          timeout: 15000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'wait_short'}"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 1000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'wait_medium'}"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 2000

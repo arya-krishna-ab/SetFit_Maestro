@@ -1,0 +1,16 @@
+# before_each — runs before every test flow.
+# Stops and relaunches the app to provide a fresh process between tests.
+# Every test case must include this as the first runFlow.
+#
+# Note: This pattern does NOT clear app data (SharedPreferences, AsyncStorage,
+# cache, etc.) because `pm clear` is blocked on OEM-restricted devices
+# (e.g. OnePlus/Oppo). For flows that require a truly fresh install state,
+# uninstall + reinstall the APK manually before the run.
+
+appId: ${APP_ID}
+---
+- stopApp
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "before_each_app_launched"

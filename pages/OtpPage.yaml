@@ -1,0 +1,105 @@
+# OtpPage — actions and assertions for OtpVerificationScreen.
+# Required env vars: ACTION
+# Optional env vars: OTP_CODE (6-digit string, e.g. "123456")
+#
+# Supported ACTION values:
+#   assert_loaded        — verify OTP screen elements
+#   enter_otp            — type OTP digit by digit (OTP_CODE required)
+#   tap_verify           — enter OTP + tap Verify OTP button
+#   assert_verify_disabled — verify button disabled when OTP incomplete
+#   assert_otp_error     — assert OTP error state (red borders)
+#   tap_resend           — tap Resend OTP button (must be visible first)
+#   assert_resend_hidden — assert resend button not yet visible (timer running)
+#   assert_resend_visible — assert resend button is visible (timer expired)
+#   wait_for_resend      — wait until resend button appears (up to 70s)
+#   full_otp             — enter OTP + verify + wait for next screen
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_loaded'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "Verify Phone Number"
+          timeout: 10000
+      - assertVisible:
+          text: "Verify Phone Number"
+      - assertVisible:
+          id: "otp-input-0"
+      - assertVisible:
+          id: "otp-input-5"
+      - assertVisible:
+          id: "verify-btn"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_verify_disabled'}"
+    commands:
+      - assertVisible:
+          id: "verify-btn"
+          enabled: false
+
+- runFlow:
+    when:
+      true: "${ACTION == 'enter_otp'}"
+    commands:
+      # OtpVerificationScreen auto-advances focus on every keystroke
+      # (OtpVerificationScreen.tsx:159-161), so we tap the first box once
+      # and let the component shift focus as each digit is dispatched.
+      # Do NOT call `hideKeyboard` here: on Android it sends KEYCODE_BACK,
+      # and because handleVerifyOtp already dismisses the keyboard itself
+      # (OtpVerificationScreen.tsx:91), the back press is interpreted as
+      # navigation and pops the screen back to Login.
+      - tapOn:
+          id: "otp-input-0"
+      - inputText: "${OTP_CODE}"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_otp_error'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "otp-input-0"
+          timeout: 5000
+      # Error state: OTP boxes turn red — screen stays on OTP screen
+      - assertVisible:
+          text: "Verify Phone Number"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_resend'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "resend-otp-btn"
+          timeout: 75000
+      - tapOn:
+          id: "resend-otp-btn"
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_resend_hidden'}"
+    commands:
+      - assertNotVisible:
+          id: "resend-otp-btn"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_resend_visible'}"
+    commands:
+      - assertVisible:
+          id: "resend-otp-btn"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'wait_for_resend'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "resend-otp-btn"
+          timeout: 75000

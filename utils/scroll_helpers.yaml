@@ -1,0 +1,85 @@
+# scroll_helpers — dynamic scroll strategies.
+# Required env vars: ACTION
+# Optional env vars: ELEMENT_ID, DIRECTION (UP/DOWN/LEFT/RIGHT), TIMEOUT_MS
+#
+# Supported ACTION values:
+#   scroll_to_id          — scroll until element with ELEMENT_ID is visible
+#   scroll_to_text        — scroll until ELEMENT_TEXT is visible
+#   scroll_down           — manual swipe downward
+#   scroll_up             — manual swipe upward
+#   scroll_to_bottom      — scroll to the bottom of a list
+#   scroll_to_top         — scroll to the top of a list
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'scroll_to_id'}"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "${ELEMENT_ID}"
+          direction: DOWN
+          timeout: ${TIMEOUT_MS}
+          speedToDuration: 40
+
+- runFlow:
+    when:
+      true: "${ACTION == 'scroll_to_text'}"
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "${ELEMENT_TEXT}"
+          direction: DOWN
+          timeout: ${TIMEOUT_MS}
+          speedToDuration: 40
+
+- runFlow:
+    when:
+      true: "${ACTION == 'scroll_down'}"
+    commands:
+      - swipe:
+          startX: 50%
+          startY: 70%
+          endX: 50%
+          endY: 30%
+          duration: 400
+
+- runFlow:
+    when:
+      true: "${ACTION == 'scroll_up'}"
+    commands:
+      - swipe:
+          startX: 50%
+          startY: 30%
+          endX: 50%
+          endY: 70%
+          duration: 400
+
+- runFlow:
+    when:
+      true: "${ACTION == 'scroll_to_bottom'}"
+    commands:
+      - repeat:
+          times: 5
+          commands:
+            - swipe:
+                startX: 50%
+                startY: 75%
+                endX: 50%
+                endY: 25%
+                duration: 300
+
+- runFlow:
+    when:
+      true: "${ACTION == 'scroll_to_top'}"
+    commands:
+      - repeat:
+          times: 5
+          commands:
+            - swipe:
+                startX: 50%
+                startY: 25%
+                endX: 50%
+                endY: 75%
+                duration: 300

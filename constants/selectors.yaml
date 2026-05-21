@@ -1,0 +1,39 @@
+# Selector registry — single source of truth for all element identifiers.
+# All testID values map directly to what the React Native source declares.
+# Import pattern: reference this file in flows via comments; copy values as needed.
+# Never hardcode selectors in test flows — always use these canonical names.
+
+# ─── Welcome Screen (WelcomeCarouselScreen) ───────────────────────────────────
+welcome:
+  get_started_btn: "get-started-btn"
+  screen_text: "Welcome to SetFit"
+
+# ─── Login Screen (LoginScreen) ───────────────────────────────────────────────
+login:
+  phone_input: "phone-input"
+  continue_btn: "continue-btn"
+  screen_title: "Partner Login"
+  screen_subtitle: "Enter your registered phone number"
+  country_code_display: "+91"
+  partner_badge: "Gym Partner"
+  error_msg_invalid: "Please enter a valid phone number"
+  error_msg_digits: "Please enter a valid 10-digit phone number"
+
+# ─── OTP Verification Screen (OtpVerificationScreen) ──────────────────────────
+otp:
+  input_0: "otp-input-0"
+  input_1: "otp-input-1"
+  input_2: "otp-input-2"
+  input_3: "otp-input-3"
+  input_4: "otp-input-4"
+  input_5: "otp-input-5"
+  verify_btn: "verify-btn"
+  resend_btn: "resend-otp-btn"
+  screen_title: "Verify Phone Number"
+
+# ─── Common ───────────────────────────────────────────────────────────────────
+common:
+  loader: "activity-indicator"
+  error_modal_close: "modal-close-btn"
+  back_btn: "back-button"
+  partner_badge: "Gym Partner"
