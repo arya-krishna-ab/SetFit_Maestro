@@ -1,0 +1,47 @@
+appId: ${APP_ID}
+name: "TC012 — Login: Country code +91 fixed display and Gym Partner badge visible"
+tags:
+  - regression
+  - auth
+  - login
+  - ui
+
+# Source: LoginScreen.tsx — countryCodeBox renders PHONE_COUNTRY_CODE ("+91"),
+# partnerBadge renders the "Gym Partner" label. Both must be present and
+# the country code is intentionally non-editable (no testID on the Text).
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- assertVisible:
+    text: "+91"
+
+- assertVisible:
+    text: "Gym Partner"
+
+- takeScreenshot: "TC012_country_code_and_badge"
+
+# Attempt to tap the country code — it should not open any picker / input.
+# Phone input must remain blank (button stays disabled).
+- tapOn:
+    text: "+91"
+- waitForAnimationToEnd:
+    timeout: 1000
+
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_button_disabled"
+
+- takeScreenshot: "TC012_country_code_not_editable"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

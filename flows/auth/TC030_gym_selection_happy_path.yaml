@@ -1,0 +1,41 @@
+# appId: ${APP_ID}
+# name: "TC030 — Gym Selection: Picking a gym dismisses the screen and proceeds"
+# tags:
+#   - smoke
+#   - auth
+#   - multi-gym
+
+# # Source: GymSelectionScreen.tsx handleSelectGym() — calls selectGym
+# # mutation then handlePostAuthFlow which dispatches navigation to Main
+# # or Onboarding. After success, the GymSelection screen must unmount.
+# #
+# # Requires: VALID_PHONE_MULTI_GYM (multi-gym phone) and TEST_GYM_ID
+# # (a gymId expected to be returned for that phone in QA seeds).
+# ---
+# - runFlow:
+#     file: ../../hooks/before_each.yaml
+
+# - runFlow:
+#     file: ../../reusable/complete_login.yaml
+#     env:
+#       PHONE_NUMBER: "${VALID_PHONE_MULTI_GYM}"
+#       OTP_CODE: "${VALID_OTP}"
+
+# - runFlow:
+#     file: ../../pages/GymSelectionPage.yaml
+#     env:
+#       ACTION: "assert_loaded"
+
+# - runFlow:
+#     file: ../../reusable/select_gym.yaml
+#     env:
+#       GYM_ID: "${TEST_GYM_ID}"
+
+# # After selection the GymSelection screen must no longer be on the stack.
+# - assertNotVisible:
+#     id: "gym-selection-screen"
+
+# - takeScreenshot: "TC030_gym_selected"
+
+# - runFlow:
+#     file: ../../hooks/after_each.yaml

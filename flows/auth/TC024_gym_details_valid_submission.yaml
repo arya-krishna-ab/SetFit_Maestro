@@ -1,0 +1,46 @@
+appId: ${APP_ID}
+name: "TC024 — Gym Details: Valid submission navigates to Location Selection"
+tags:
+  - smoke
+  - auth
+  - new-user
+  - gym-details
+
+# Source: EnterGymDetailsScreen.tsx onSubmit() — updateGymDetails mutation
+# success navigates to LocationSelection with the form values.
+# We use the LocationSelector testID to confirm the next screen mounted.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Unique per-run new-user phone + email so the backend keeps routing this as a new user
+- runScript:
+    file: ../../scripts/generate_unique_user.js
+
+- runFlow:
+    file: ../../reusable/complete_login.yaml
+    env:
+      PHONE_NUMBER: "${output.UNIQUE_PHONE}"
+      OTP_CODE: "${VALID_OTP}"
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- runFlow:
+    file: ../../reusable/enter_gym_details.yaml
+    env:
+      GYM_NAME: "${TEST_GYM_NAME}"
+      CONTACT_NAME: "${TEST_CONTACT_NAME}"
+      EMAIL: "${output.UNIQUE_EMAIL}"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC024_navigated_to_location"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

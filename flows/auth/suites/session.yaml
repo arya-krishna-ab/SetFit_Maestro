@@ -1,0 +1,15 @@
+appId: ${APP_ID}
+name: "Auth — Session suite: launch / relaunch behavior"
+tags:
+  - regression
+  - auth
+  - session
+
+# Required env vars:
+#   VALID_PHONE_SINGLE, VALID_OTP
+---
+- runFlow:
+    file: ../TC033_session_relaunch_unauthenticated.yaml
+
+- runFlow:
+    file: ../TC034_session_relaunch_authenticated.yaml

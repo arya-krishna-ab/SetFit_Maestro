@@ -1,0 +1,75 @@
+appId: ${APP_ID}
+name: "TC031 — E2E: New user welcome → login → OTP → gym details → location"
+tags:
+  - smoke
+  - auth
+  - new-user
+  - e2e
+
+# Full happy path for a brand-new partner. Each step is covered by its
+# own focused TC; this is the end-to-end smoke that proves the
+# AuthNavigator chain holds together in one run.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Unique per-run new-user phone + email so the backend keeps routing this as a new user
+- runScript:
+    file: ../../scripts/generate_unique_user.js
+
+# Welcome
+- runFlow:
+    file: ../../pages/WelcomePage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- runFlow:
+    file: ../../pages/WelcomePage.yaml
+    env:
+      ACTION: "tap_get_started"
+
+# Login
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- runFlow:
+    file: ../../reusable/enter_phone_number.yaml
+    env:
+      PHONE_NUMBER: "${output.UNIQUE_PHONE}"
+
+# OTP
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- runFlow:
+    file: ../../reusable/submit_otp.yaml
+    env:
+      OTP_CODE: "${VALID_OTP}"
+
+# Gym Details
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- runFlow:
+    file: ../../reusable/enter_gym_details.yaml
+    env:
+      GYM_NAME: "${TEST_GYM_NAME}"
+      CONTACT_NAME: "${TEST_CONTACT_NAME}"
+      EMAIL: "${output.UNIQUE_EMAIL}"
+
+# Location Selection
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC031_e2e_new_user_landed_on_location"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

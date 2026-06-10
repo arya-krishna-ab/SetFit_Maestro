@@ -1,0 +1,51 @@
+appId: ${APP_ID}
+name: "TC025 — Location: Home screen elements and title render correctly"
+tags:
+  - regression
+  - auth
+  - new-user
+  - location
+
+# Source: LocationSelector.tsx (renderHomeScreen) — search-facade,
+# current-location-button, and "Select Gym Location" title must be
+# present on the new-user location step.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Unique per-run new-user phone + email so the backend keeps routing this as a new user
+- runScript:
+    file: ../../scripts/generate_unique_user.js
+
+- runFlow:
+    file: ../../reusable/complete_login.yaml
+    env:
+      PHONE_NUMBER: "${output.UNIQUE_PHONE}"
+      OTP_CODE: "${VALID_OTP}"
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- runFlow:
+    file: ../../reusable/enter_gym_details.yaml
+    env:
+      GYM_NAME: "${TEST_GYM_NAME}"
+      CONTACT_NAME: "${TEST_CONTACT_NAME}"
+      EMAIL: "${output.UNIQUE_EMAIL}"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_title"
+
+- takeScreenshot: "TC025_location_home_visible"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

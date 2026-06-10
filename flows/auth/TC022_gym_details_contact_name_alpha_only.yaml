@@ -1,0 +1,61 @@
+appId: ${APP_ID}
+name: "TC022 — Gym Details: Contact name strips digits/specials and enforces minimum length"
+tags:
+  - regression
+  - auth
+  - new-user
+  - gym-details
+  - negative
+
+# Source: EnterGymDetailsScreen.tsx — contactPerson onChangeText runs
+# `text.replace(NAME_FILTER_REGEX, '')` so digits/specials never reach state.
+# Validation: required, minLength 3, maxLength 50, alphabetic-only pattern.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Unique per-run new-user phone so the backend keeps routing this as a new user
+- runScript:
+    file: ../../scripts/generate_unique_user.js
+
+- runFlow:
+    file: ../../reusable/complete_login.yaml
+    env:
+      PHONE_NUMBER: "${output.UNIQUE_PHONE}"
+      OTP_CODE: "${VALID_OTP}"
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+# Type a mix — digits and symbols must be stripped before they ever render.
+- tapOn:
+    id: "contact-name-input"
+- inputText: "Arya123!@#"
+- hideKeyboard
+
+- takeScreenshot: "TC022_filtered_input"
+
+# Only the letters survive.
+- assertVisible:
+    text: "Arya"
+- assertNotVisible:
+    text: "Arya123!@#"
+
+# Two-letter name → must fail the minLength validation on blur.
+- tapOn:
+    id: "contact-name-input"
+- eraseText
+- inputText: "Al"
+- hideKeyboard
+- tapOn:
+    id: "email-input"
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_contact_name_error"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

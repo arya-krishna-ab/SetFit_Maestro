@@ -1,0 +1,166 @@
+# LocationSelectionPage — actions and assertions for LocationSelectionScreen.
+# Wraps the LocationSelector component (testID="location-selection-screen").
+# Required env vars: ACTION
+# Optional env vars: SEARCH_QUERY
+#
+# Supported ACTION values:
+#   assert_loaded             — verify Location home screen elements are visible
+#   assert_title              — assert the screen title text
+#   tap_search_facade         — tap the search bar facade to enter search mode
+#   assert_search_mode        — assert search input + cancel button are visible
+#   enter_search_query        — type into the search input (SEARCH_QUERY required)
+#   assert_clear_visible      — assert the clear-search button is visible
+#   tap_clear_search          — clear the search input via the X icon
+#   tap_search_cancel         — tap Cancel to exit search mode and return home
+#   tap_current_location      — tap the "Use Current Location" CTA
+#   dismiss_system_location_dialog — dismiss the OS/Play Services "Location is off"
+#                                    system dialog via "No thanks" (optional; only
+#                                    shows on some Android devices, e.g. Vivo Y23)
+#   assert_permission_modal   — assert the location-permission denied modal
+#   tap_enter_manually        — modal: tap "Enter Manually"
+#   tap_open_settings         — modal: tap "Open Settings"
+#   assert_error_modal        — assert the generic location error modal is visible
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_loaded'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "location-selection-screen"
+          timeout: 10000
+      - assertVisible:
+          id: "location-selection-screen"
+      - assertVisible:
+          id: "search-facade"
+      - assertVisible:
+          id: "current-location-button"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_title'}"
+    commands:
+      - assertVisible:
+          text: "Select Gym Location"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_search_facade'}"
+    commands:
+      - tapOn:
+          id: "search-facade"
+      - waitForAnimationToEnd:
+          timeout: 1500
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_search_mode'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "search-input"
+          timeout: 5000
+      - assertVisible:
+          id: "search-input"
+      - assertVisible:
+          text: "Cancel"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'enter_search_query'}"
+    commands:
+      - tapOn:
+          id: "search-input"
+      - inputText: "${SEARCH_QUERY}"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_clear_visible'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "clear-search"
+          timeout: 4000
+      - assertVisible:
+          id: "clear-search"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_clear_search'}"
+    commands:
+      - tapOn:
+          id: "clear-search"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_search_cancel'}"
+    commands:
+      - tapOn:
+          text: "Cancel"
+      - waitForAnimationToEnd:
+          timeout: 1500
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_current_location'}"
+    commands:
+      - tapOn:
+          id: "current-location-button"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'dismiss_system_location_dialog'}"
+    commands:
+      # When device location is OFF, Google Play Services shows a system
+      # "Location Accuracy" dialog (not part of the app) with a "No thanks"
+      # button. Maestro anchors text matches, so wrap the pattern in .* and use
+      # character classes for casing/spacing tolerance instead of an inline flag.
+      # Wait for the dialog to render before tapping (it can appear after a delay).
+      - extendedWaitUntil:
+          visible:
+            text: ".*[Nn]o.?[Tt]hanks.*"
+          timeout: 10000
+      - tapOn:
+          text: ".*[Nn]o.?[Tt]hanks.*"
+      - waitForAnimationToEnd:
+          timeout: 1500
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_permission_modal'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "Location access is disabled"
+          timeout: 8000
+      - assertVisible:
+          id: "enter-manually-button"
+      - assertVisible:
+          id: "open-settings-button"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_enter_manually'}"
+    commands:
+      - tapOn:
+          id: "enter-manually-button"
+      - waitForAnimationToEnd:
+          timeout: 1500
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_open_settings'}"
+    commands:
+      - tapOn:
+          id: "open-settings-button"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_error_modal'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "location-error-modal"
+          timeout: 8000

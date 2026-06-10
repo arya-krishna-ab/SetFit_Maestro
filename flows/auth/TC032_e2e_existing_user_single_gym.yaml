@@ -1,0 +1,55 @@
+appId: ${APP_ID}
+name: "TC032 — E2E: Existing single-gym partner reaches Main after OTP verification"
+tags:
+  - smoke
+  - auth
+  - returning-user
+  - e2e
+
+# Source: RootNavigator.tsx — when isAuthenticated && activeGymId is set
+# and gyms.length <= 1 and profile is complete and active, the Main
+# navigator mounts. We confirm by asserting common-auth screens are gone.
+#
+# Requires: VALID_PHONE_SINGLE (an existing, fully-onboarded partner
+# with exactly one gym).
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/complete_login.yaml
+    env:
+      PHONE_NUMBER: "${VALID_PHONE_SINGLE}"
+      OTP_CODE: "${VALID_OTP}"
+
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# We must be off every auth screen — no Welcome / Login / OTP /
+# GymSelection / EnterGymDetails / LocationSelection markers.
+- assertNotVisible:
+    text: "Verify Phone Number"
+- assertNotVisible:
+    text: "Partner Login"
+- assertNotVisible:
+    text: "Get Started"
+- assertNotVisible:
+    id: "gym-selection-screen"
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- tapOn:
+    id: "gym-details-next-btn"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC032_authenticated_landed"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

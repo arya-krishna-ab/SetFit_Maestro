@@ -1,0 +1,28 @@
+appId: ${APP_ID}
+name: "Auth — Login validation suite: every field-level Login rule"
+tags:
+  - regression
+  - auth
+  - login
+
+---
+- runFlow:
+    file: ../TC008_login_phone_auto_formatting.yaml
+
+- runFlow:
+    file: ../TC009_login_phone_max_length.yaml
+
+- runFlow:
+    file: ../TC010_login_phone_blur_error.yaml
+
+- runFlow:
+    file: ../TC011_login_error_clears_on_retype.yaml
+
+- runFlow:
+    file: ../TC012_login_country_code_and_badge.yaml
+
+- runFlow:
+    file: ../TC013_login_loading_state.yaml
+
+- runFlow:
+    file: ../TC035_welcome_focus_returns_to_login.yaml

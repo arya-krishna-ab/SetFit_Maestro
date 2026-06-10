@@ -1,0 +1,49 @@
+appId: ${APP_ID}
+name: "TC016 — OTP: Backspace clears digit and moves focus to previous box"
+tags:
+  - regression
+  - auth
+  - otp
+  - keyboard
+
+# Source: OtpVerificationScreen.tsx handleKeyPress() — Backspace on a
+# filled box clears it; Backspace on an empty box moves focus back and
+# also clears the previous box's value.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../reusable/enter_phone_number.yaml
+    env:
+      PHONE_NUMBER: "${VALID_PHONE}"
+
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+# Type 3 digits — auto-advances focus to box index 3
+- tapOn:
+    id: "otp-input-0"
+- inputText: "1"
+- inputText: "2"
+- inputText: "3"
+
+- takeScreenshot: "TC016_three_digits_typed"
+
+# Send backspace key event — should clear box 2 (value "3")
+- pressKey: "Backspace"
+
+# Verify-btn must remain disabled (only 2 digits remain)
+- assertVisible:
+    id: "verify-btn"
+    enabled: false
+
+- takeScreenshot: "TC016_after_backspace"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

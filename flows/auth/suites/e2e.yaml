@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+name: "Auth — End-to-end suite: persona-level happy paths"
+tags:
+  - smoke
+  - auth
+  - e2e
+
+# Required env vars:
+#   VALID_PHONE_NEW_USER, VALID_PHONE_SINGLE, VALID_OTP,
+#   TEST_GYM_NAME, TEST_CONTACT_NAME, TEST_EMAIL
+---
+- runFlow:
+    file: ../TC031_e2e_new_user_full_flow.yaml
+
+- runFlow:
+    file: ../TC032_e2e_existing_user_single_gym.yaml

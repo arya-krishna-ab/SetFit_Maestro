@@ -1,0 +1,80 @@
+appId: ${APP_ID}
+name: "TC028 — Location: Denying permission shows fallback modal with manual entry option"
+tags:
+  - regression
+  - auth
+  - new-user
+  - location
+  - permissions
+
+# Source: LocationSelector.tsx — when geolocation permission is denied,
+# the showLocationModal CustomModal is rendered with "Enter Manually"
+# (enter-manually-button) and "Open Settings" (open-settings-button) CTAs.
+# Tapping "Enter Manually" closes the modal and opens search mode.
+#
+# Precondition: device permission for location must be DENIED before launch.
+# Configure via Maestro env or CI: PRE_CONDITION_LOCATION_DENIED=1.
+# If the environment auto-grants, the modal will not appear and the test
+# is skipped at the assert step.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Unique per-run new-user phone + email so the backend keeps routing this as a new user
+- runScript:
+    file: ../../scripts/generate_unique_user.js
+
+- runFlow:
+    file: ../../reusable/complete_login.yaml
+    env:
+      PHONE_NUMBER: "${output.UNIQUE_PHONE}"
+      OTP_CODE: "${VALID_OTP}"
+
+- runFlow:
+    file: ../../reusable/enter_gym_details.yaml
+    env:
+      GYM_NAME: "${TEST_GYM_NAME}"
+      CONTACT_NAME: "${TEST_CONTACT_NAME}"
+      EMAIL: "${output.UNIQUE_EMAIL}"
+
+# Some Android devices (e.g. Vivo Y23 / FuntouchOS) show a Play Services
+# "Location is off" system dialog here when device location is disabled.
+# Dismiss it via "No thanks" before asserting the app's own fallback modal.
+# Optional inside the page flow, so it's a no-op on devices that don't show it.
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "dismiss_system_location_dialog"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "tap_current_location"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "dismiss_system_location_dialog"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_permission_modal"
+
+- takeScreenshot: "TC028_permission_modal"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "tap_enter_manually"
+
+# Manual fallback ⇒ search input is now focused
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_search_mode"
+
+- takeScreenshot: "TC028_fallback_to_search"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

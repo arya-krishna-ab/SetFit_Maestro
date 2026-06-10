@@ -1,0 +1,25 @@
+appId: ${APP_ID}
+name: "Auth — OTP extended suite: UX details beyond the happy/sad paths"
+tags:
+  - regression
+  - auth
+  - otp
+
+---
+- runFlow:
+    file: ../TC014_otp_phone_displayed.yaml
+
+- runFlow:
+    file: ../TC015_otp_verify_disabled_partial.yaml
+
+- runFlow:
+    file: ../TC016_otp_backspace_focus.yaml
+
+- runFlow:
+    file: ../TC017_otp_non_digit_rejected.yaml
+
+- runFlow:
+    file: ../TC018_otp_manual_verify_tap.yaml
+
+- runFlow:
+    file: ../TC019_otp_resend_resets_digits.yaml

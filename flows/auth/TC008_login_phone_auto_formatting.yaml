@@ -1,0 +1,38 @@
+appId: ${APP_ID}
+name: "TC008 — Login: 10-digit phone is auto-grouped with spaces (3-3-4)"
+tags:
+  - regression
+  - auth
+  - login
+  - formatting
+
+# Source: LoginScreen.tsx formatPhoneNumber() — 10 digits render as
+# "987 654 3210" via PHONE_GROUP_REGEX (3-3-4). This guards that the
+# UI never accepts a raw 10-digit string without the visual grouping.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- tapOn:
+    id: "phone-input"
+- inputText: "9876543210"
+- hideKeyboard
+
+- takeScreenshot: "TC008_phone_typed"
+
+# After formatting, the visible value must contain spaces.
+- assertVisible:
+    text: "987 654 3210"
+
+- takeScreenshot: "TC008_phone_grouped"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

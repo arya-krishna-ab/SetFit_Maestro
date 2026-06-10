@@ -1,0 +1,69 @@
+appId: ${APP_ID}
+name: "TC035 — Navigation: Re-entering Login from OTP back clears any prior phone error"
+tags:
+  - regression
+  - auth
+  - navigation
+
+# Source: LoginScreen.tsx useFocusEffect(() => setPhoneError('')) — every
+# time Login regains focus, the phone error must be wiped. This ensures
+# that going Login → OTP → back-to-Login does not leave a stale error.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+# Trigger the blur error
+- tapOn:
+    id: "phone-input"
+- inputText: "9876"
+- hideKeyboard
+- tapOn:
+    id: "continue-btn"
+
+- extendedWaitUntil:
+    visible:
+      text: "Please enter a valid 10-digit phone number"
+    timeout: 5000
+
+- takeScreenshot: "TC035_login_with_error"
+
+# Type the rest, advance to OTP, then come back via device back
+- tapOn:
+    id: "phone-input"
+- inputText: "543210"
+- hideKeyboard
+- tapOn:
+    id: "continue-btn"
+
+- extendedWaitUntil:
+    visible:
+      text: "Verify Phone Number"
+    timeout: 15000
+
+# The OTP screen auto-focuses otp-input-0, so the soft keyboard is open on
+# arrival. On Android the first KEYCODE_BACK is consumed by the keyboard (it
+# only closes it, the screen does not pop). Dismiss the keyboard first, then
+# Back navigates back to Login.
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 1000
+- back
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+# Stale error message must NOT be present after refocus
+- assertNotVisible:
+    text: "Please enter a valid 10-digit phone number"
+
+- takeScreenshot: "TC035_login_refocused_clean"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

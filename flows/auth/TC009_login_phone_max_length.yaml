@@ -1,0 +1,46 @@
+appId: ${APP_ID}
+name: "TC009 — Login: Phone input enforces 10-digit cap (extra digits ignored)"
+tags:
+  - regression
+  - auth
+  - login
+  - boundary
+
+# Source: LoginScreen.tsx PHONE_NUMBER_LENGTH = 10. formatPhoneNumber
+# substring(0, 10) clamps input; TextInput maxLength also caps the raw
+# field at 12 (10 digits + 2 spaces). Extra typed digits must not appear.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+# Attempt to enter 13 digits
+- tapOn:
+    id: "phone-input"
+- inputText: "9876543210999"
+- hideKeyboard
+
+- takeScreenshot: "TC009_overflow_typed"
+
+# Only first 10 digits must be retained, formatted as "987 654 3210"
+- assertVisible:
+    text: "987 654 3210"
+
+# The trailing "999" must NOT be visible anywhere in the field
+- assertNotVisible:
+    text: "987 654 3210999"
+
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_continue_enabled"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

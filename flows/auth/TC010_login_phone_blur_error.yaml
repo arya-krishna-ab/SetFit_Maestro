@@ -1,0 +1,52 @@
+appId: ${APP_ID}
+name: "TC010 — Login: Blur with partial phone shows '10-digit phone number' error"
+tags:
+  - regression
+  - auth
+  - login
+  - negative
+
+# Source: LoginScreen.tsx handlePhoneBlur() — when 0 < length < 10 the
+# error "Please enter a valid 10-digit phone number" is set. Empty input
+# must NOT trigger an error on blur (avoids noisy validation on first focus).
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+# Type 4 digits then dismiss the keyboard to trigger blur
+- tapOn:
+    id: "phone-input"
+- inputText: "9876"
+# - hideKeyboard
+
+# Tap a non-interactive area outside the input to force onBlur.
+# Targeting the subtitle text (rendered above the phone row) is safer
+# than tapping by coordinates — no positional fragility.
+- tapOn:
+    text: "Enter your registered phone number"
+- waitForAnimationToEnd:
+    timeout: 500
+
+- takeScreenshot: "TC010_partial_phone_blurred"
+
+# The 10-digit specific message must surface
+- extendedWaitUntil:
+    visible:
+      text: "Please enter a valid 10-digit phone number"
+    timeout: 5000
+
+- assertVisible:
+    text: "Please enter a valid 10-digit phone number"
+
+- takeScreenshot: "TC010_blur_error_shown"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

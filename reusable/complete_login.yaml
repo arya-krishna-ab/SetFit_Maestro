@@ -1,0 +1,23 @@
+# complete_login — full authentication journey from cold start to verified.
+# Welcome → Login → submit phone → OTP screen → submit OTP → wait for navigation.
+# Required env vars: PHONE_NUMBER (10-digit), OTP_CODE (6-digit)
+# Postcondition: user is past OTP screen (Dashboard, GymSelection, Onboarding,
+# or PendingApproval, depending on backend response).
+
+appId: ${APP_ID}
+---
+- runFlow:
+    file: ./navigate_to_login.yaml
+
+- runFlow:
+    file: ./enter_phone_number.yaml
+    env:
+      PHONE_NUMBER: "${PHONE_NUMBER}"
+
+- runFlow:
+    file: ./submit_otp.yaml
+    env:
+      OTP_CODE: "${OTP_CODE}"
+
+- assertNotVisible:
+    text: "Verify Phone Number"

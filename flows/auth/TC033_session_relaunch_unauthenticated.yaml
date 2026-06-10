@@ -1,0 +1,40 @@
+appId: ${APP_ID}
+name: "TC033 — Session: Unauthenticated relaunch always lands on Welcome carousel"
+tags:
+  - regression
+  - auth
+  - session
+
+# Source: RootNavigator.tsx initializeApp() — when Keychain has no
+# credentials, isAuthenticated stays false and AuthNavigator's
+# initialRouteName="Welcome" applies. Killing/relaunching the app
+# without logging in must return the user to the Welcome screen,
+# never to the Login or OTP screen they last saw.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Drive into Login first
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../pages/LoginPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC033_on_login_before_relaunch"
+
+# Relaunch — keychain is empty, so we must land back on Welcome
+- runFlow:
+    file: ../../reusable/app_reset.yaml
+
+- runFlow:
+    file: ../../pages/WelcomePage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC033_back_on_welcome"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

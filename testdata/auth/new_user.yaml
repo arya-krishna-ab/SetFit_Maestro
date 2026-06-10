@@ -1,0 +1,45 @@
+# New-user / multi-gym test data descriptors.
+# These are POINTERS to env vars provided at runtime — never put real
+# phone numbers, OTPs, gym IDs, or partner emails in source control.
+#
+# CI / Local setup must export these alongside VALID_PHONE / VALID_OTP:
+#
+#   VALID_PHONE_NEW_USER     — phone whose verifyOtp returns isNewUser=true
+#                              (i.e. routes to EnterGymDetailsScreen)
+#   VALID_PHONE_MULTI_GYM    — phone whose verifyOtp returns a multi-gym
+#                              selection response (routes to GymSelection)
+#   VALID_PHONE_SINGLE       — phone whose verifyOtp returns a single
+#                              gym with completed onboarding (lands on Main)
+#   TEST_GYM_ID              — gymId expected in the multi-gym list,
+#                              used to disambiguate which card to tap
+#   TEST_GYM_NAME            — display name used when filling
+#                              EnterGymDetailsScreen (max 50 chars)
+#   TEST_CONTACT_NAME        — alphabetic-only contact name (3-50 chars)
+#   TEST_EMAIL               — RFC-compliant email used in details form
+
+users:
+  new_partner:
+    description: "Brand-new partner — verifyOtp returns isNewUser=true"
+    phone_env_var: "VALID_PHONE_NEW_USER"
+    otp_env_var: "VALID_OTP"
+    expected_destination: "EnterGymDetails"
+
+  multi_gym_partner:
+    description: "Partner with access to multiple gyms — routes to GymSelection"
+    phone_env_var: "VALID_PHONE_MULTI_GYM"
+    otp_env_var: "VALID_OTP"
+    expected_destination: "GymSelection"
+
+  single_gym_partner:
+    description: "Existing partner with exactly one onboarded gym"
+    phone_env_var: "VALID_PHONE_SINGLE"
+    otp_env_var: "VALID_OTP"
+    expected_destination: "Main / Dashboard"
+
+gym_details_sample:
+  gym_name_env_var: "TEST_GYM_NAME"
+  contact_name_env_var: "TEST_CONTACT_NAME"
+  email_env_var: "TEST_EMAIL"
+
+selection:
+  gym_id_env_var: "TEST_GYM_ID"

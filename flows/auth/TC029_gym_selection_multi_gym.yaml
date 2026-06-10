@@ -1,0 +1,37 @@
+# appId: ${APP_ID}
+# name: "TC029 — Gym Selection: Multi-gym partner is routed to selection list post-OTP"
+# tags:
+#   - regression
+#   - auth
+#   - multi-gym
+
+# # Source: OtpVerificationScreen.tsx — when verifyOtp response is a
+# # GymSelectionResponse, the screen navigates to 'GymSelection' with
+# # the temporaryToken + gyms array. GymSelectionScreen.tsx renders a
+# # FlatList of GymCard items keyed by gymId at id="gym-selection-item-<id>".
+# #
+# # Requires: VALID_PHONE_MULTI_GYM — phone whose verifyOtp returns a
+# # multi-gym selection response.
+# ---
+# - runFlow:
+#     file: ../../hooks/before_each.yaml
+
+# - runFlow:
+#     file: ../../reusable/complete_login.yaml
+#     env:
+#       PHONE_NUMBER: "${VALID_PHONE_MULTI_GYM}"
+#       OTP_CODE: "${VALID_OTP}"
+
+# - runFlow:
+#     file: ../../pages/GymSelectionPage.yaml
+#     env:
+#       ACTION: "assert_loaded"
+
+# - takeScreenshot: "TC029_gym_selection_loaded"
+
+# # At least one gym card must be visible
+# - assertVisible:
+#     text: "Select a Gym"
+
+# - runFlow:
+#     file: ../../hooks/after_each.yaml

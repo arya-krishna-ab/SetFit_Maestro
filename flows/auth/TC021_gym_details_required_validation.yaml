@@ -1,0 +1,50 @@
+appId: ${APP_ID}
+name: "TC021 — Gym Details: Required field validation surfaces 'Gym name is required'"
+tags:
+  - regression
+  - auth
+  - new-user
+  - gym-details
+  - negative
+
+# Source: EnterGymDetailsScreen.tsx — gymName Controller has
+# `required: 'Gym name is required'`. The button is disabled until all
+# fields are filled, so the message can only appear after typing then
+# clearing the field (forces validation while still empty).
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Unique per-run new-user phone so the backend keeps routing this as a new user
+- runScript:
+    file: ../../scripts/generate_unique_user.js
+
+- runFlow:
+    file: ../../reusable/complete_login.yaml
+    env:
+      PHONE_NUMBER: "${output.UNIQUE_PHONE}"
+      OTP_CODE: "${VALID_OTP}"
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+# Type something then clear it, then move focus away to trigger onBlur
+- tapOn:
+    id: "gym-name-input"
+- inputText: "Zenith"
+- eraseText
+- hideKeyboard
+- tapOn:
+    id: "contact-name-input"
+
+- takeScreenshot: "TC021_empty_gym_name_blurred"
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_gym_name_error"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

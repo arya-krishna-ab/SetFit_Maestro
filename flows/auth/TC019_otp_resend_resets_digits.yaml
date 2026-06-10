@@ -1,0 +1,66 @@
+appId: ${APP_ID}
+name: "TC019 — OTP: Resend clears previously typed digits and restarts timer"
+tags:
+  - regression
+  - auth
+  - otp
+
+# Source: OtpVerificationScreen.tsx handleResendOtp() — clears otpDigits,
+# clears otpCode, sets canResendOtp=false, refocuses box 0. After this
+# the Verify button must again be disabled and the resend countdown hidden.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../reusable/enter_phone_number.yaml
+    env:
+      PHONE_NUMBER: "${VALID_PHONE}"
+
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+# Type 3 digits — partial state we want wiped after resend
+- tapOn:
+    id: "otp-input-0"
+- inputText: "123"
+
+- takeScreenshot: "TC019_partial_typed_before_resend"
+
+# Wait for resend availability then tap it
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "wait_for_resend"
+
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "tap_resend"
+
+- runFlow:
+    file: ../../utils/loader_helper.yaml
+    env:
+      ACTION: "wait_loader_gone"
+      TIMEOUT_MS: "10000"
+
+# Resend must be hidden again — timer restarted
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "assert_resend_hidden"
+
+# Verify must be disabled — digits were cleared
+- assertVisible:
+    id: "verify-btn"
+    enabled: false
+
+- takeScreenshot: "TC019_state_reset"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

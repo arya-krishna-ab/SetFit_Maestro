@@ -1,0 +1,99 @@
+appId: ${APP_ID}
+name: "Auth — FULL regression: every auth TC across all personas"
+tags:
+  - regression
+  - auth
+  - full
+
+# Aggregates the existing regression.yaml + every new TC added for
+# extended coverage. The existing regression.yaml is left untouched —
+# this file is the new opt-in superset.
+#
+# Required env vars:
+#   VALID_PHONE, VALID_PHONE_NEW_USER, VALID_PHONE_MULTI_GYM,
+#   VALID_PHONE_SINGLE, VALID_OTP, TEST_GYM_NAME, TEST_CONTACT_NAME,
+#   TEST_EMAIL, TEST_GYM_ID
+---
+# Original 7 TCs
+- runFlow:
+    file: ../TC001_welcome_screen.yaml
+- runFlow:
+    file: ../TC002_login_valid_phone.yaml
+- runFlow:
+    file: ../TC003_login_invalid_phone.yaml
+- runFlow:
+    file: ../TC004_otp_verification_success.yaml
+- runFlow:
+    file: ../TC005_otp_verification_invalid.yaml
+- runFlow:
+    file: ../TC006_otp_resend.yaml
+- runFlow:
+    file: ../TC007_back_navigation_otp.yaml
+
+# Login validation extras
+- runFlow:
+    file: ../TC008_login_phone_auto_formatting.yaml
+- runFlow:
+    file: ../TC009_login_phone_max_length.yaml
+- runFlow:
+    file: ../TC010_login_phone_blur_error.yaml
+- runFlow:
+    file: ../TC011_login_error_clears_on_retype.yaml
+- runFlow:
+    file: ../TC012_login_country_code_and_badge.yaml
+- runFlow:
+    file: ../TC013_login_loading_state.yaml
+
+# OTP extras
+- runFlow:
+    file: ../TC014_otp_phone_displayed.yaml
+- runFlow:
+    file: ../TC015_otp_verify_disabled_partial.yaml
+- runFlow:
+    file: ../TC016_otp_backspace_focus.yaml
+- runFlow:
+    file: ../TC017_otp_non_digit_rejected.yaml
+- runFlow:
+    file: ../TC018_otp_manual_verify_tap.yaml
+- runFlow:
+    file: ../TC019_otp_resend_resets_digits.yaml
+
+# New-user onboarding (gym details + location)
+- runFlow:
+    file: ../TC020_gym_details_screen_loaded.yaml
+- runFlow:
+    file: ../TC021_gym_details_required_validation.yaml
+- runFlow:
+    file: ../TC022_gym_details_contact_name_alpha_only.yaml
+- runFlow:
+    file: ../TC023_gym_details_email_validation.yaml
+- runFlow:
+    file: ../TC024_gym_details_valid_submission.yaml
+- runFlow:
+    file: ../TC025_location_home_screen.yaml
+- runFlow:
+    file: ../TC026_location_search_mode_toggle.yaml
+- runFlow:
+    file: ../TC027_location_search_query_clear.yaml
+
+# Multi-gym
+- runFlow:
+    file: ../TC029_gym_selection_multi_gym.yaml
+- runFlow:
+    file: ../TC030_gym_selection_happy_path.yaml
+
+# E2E personas
+- runFlow:
+    file: ../TC031_e2e_new_user_full_flow.yaml
+- runFlow:
+    file: ../TC032_e2e_existing_user_single_gym.yaml
+
+# Session
+- runFlow:
+    file: ../TC033_session_relaunch_unauthenticated.yaml
+- runFlow:
+    file: ../TC034_session_relaunch_authenticated.yaml
+
+# Navigation regression
+- runFlow:
+    file: ../TC035_welcome_focus_returns_to_login.yaml

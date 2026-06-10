@@ -1,0 +1,63 @@
+appId: ${APP_ID}
+name: "TC026 — Location: Tap search facade opens search mode, Cancel returns home"
+tags:
+  - regression
+  - auth
+  - new-user
+  - location
+
+# Source: LocationSelector.tsx — `openSearchMode` toggles mode to 'search'
+# (renders search-input + Cancel). Tapping Cancel calls closeSearchMode
+# and returns to home view (search-facade visible again).
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Unique per-run new-user phone + email so the backend keeps routing this as a new user
+- runScript:
+    file: ../../scripts/generate_unique_user.js
+
+- runFlow:
+    file: ../../reusable/complete_login.yaml
+    env:
+      PHONE_NUMBER: "${output.UNIQUE_PHONE}"
+      OTP_CODE: "${VALID_OTP}"
+
+- runFlow:
+    file: ../../reusable/enter_gym_details.yaml
+    env:
+      GYM_NAME: "${TEST_GYM_NAME}"
+      CONTACT_NAME: "${TEST_CONTACT_NAME}"
+      EMAIL: "${output.UNIQUE_EMAIL}"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "tap_search_facade"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_search_mode"
+
+- takeScreenshot: "TC026_search_mode_open"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "tap_search_cancel"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC026_back_to_home"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

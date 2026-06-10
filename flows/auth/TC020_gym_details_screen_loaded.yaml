@@ -1,0 +1,42 @@
+appId: ${APP_ID}
+name: "TC020 — Gym Details: New-user screen renders all fields with Continue disabled"
+tags:
+  - regression
+  - auth
+  - new-user
+  - gym-details
+
+# Source: EnterGymDetailsScreen.tsx — the new-user form mounts with empty
+# gymName/contactPerson/email. allFieldsFilled (used as disabled prop)
+# is false until every field has a non-empty trimmed value.
+#
+# Requires: PHONE_NUMBER_NEW_USER — a phone that the backend treats as
+# new (verifyOtp response routes to EnterGymDetailsScreen via post-auth flow).
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Unique per-run new-user phone so the backend keeps routing this as a new user
+- runScript:
+    file: ../../scripts/generate_unique_user.js
+
+- runFlow:
+    file: ../../reusable/complete_login.yaml
+    env:
+      PHONE_NUMBER: "${output.UNIQUE_PHONE}"
+      OTP_CODE: "${VALID_OTP}"
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- takeScreenshot: "TC020_gym_details_loaded"
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_button_disabled"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

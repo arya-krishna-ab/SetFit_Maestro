@@ -1,0 +1,85 @@
+# GymSelectionPage — actions and assertions for GymSelectionScreen
+# (post-OTP multi-gym selection screen at testID="gym-selection-screen").
+# Required env vars: ACTION
+# Optional env vars: GYM_ID (item testID suffix), GYM_NAME (text fallback)
+#
+# Supported ACTION values:
+#   assert_loaded            — verify gym selection screen + title rendered
+#   assert_gym_visible       — assert a specific gym row is rendered
+#                              (use GYM_ID for testID match, or GYM_NAME for text match)
+#   tap_gym                  — tap a specific gym row (GYM_ID required)
+#   tap_first_gym            — tap whichever gym appears first in the list
+#                              (uses index 0 — only acceptable when GYM_ID is unknown)
+#   assert_error_modal       — assert the gym-selection-error-modal is visible
+#   dismiss_error_modal      — tap OK to dismiss the error modal
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_loaded'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "gym-selection-screen"
+          timeout: 10000
+      - assertVisible:
+          id: "gym-selection-screen"
+      - assertVisible:
+          text: "Select a Gym"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_gym_visible' && GYM_ID != ''}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "gym-selection-item-${GYM_ID}"
+          timeout: 5000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_gym_visible' && GYM_NAME != ''}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "${GYM_NAME}"
+          timeout: 5000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_gym'}"
+    commands:
+      - tapOn:
+          id: "gym-selection-item-${GYM_ID}"
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_first_gym'}"
+    commands:
+      - tapOn:
+          id: "gym-selection-item-.*"
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_error_modal'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "gym-selection-error-modal"
+          timeout: 8000
+      - assertVisible:
+          id: "gym-selection-error-modal"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'dismiss_error_modal'}"
+    commands:
+      - tapOn:
+          text: "OK"
+      - waitForAnimationToEnd:
+          timeout: 1500

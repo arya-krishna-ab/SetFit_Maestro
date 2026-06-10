@@ -1,0 +1,34 @@
+appId: ${APP_ID}
+name: "Auth — New user onboarding suite: gym details + location"
+tags:
+  - regression
+  - auth
+  - new-user
+
+# Required env vars:
+#   VALID_PHONE_NEW_USER, VALID_OTP, TEST_GYM_NAME,
+#   TEST_CONTACT_NAME, TEST_EMAIL
+---
+- runFlow:
+    file: ../TC020_gym_details_screen_loaded.yaml
+
+- runFlow:
+    file: ../TC021_gym_details_required_validation.yaml
+
+- runFlow:
+    file: ../TC022_gym_details_contact_name_alpha_only.yaml
+
+- runFlow:
+    file: ../TC023_gym_details_email_validation.yaml
+
+- runFlow:
+    file: ../TC024_gym_details_valid_submission.yaml
+
+- runFlow:
+    file: ../TC025_location_home_screen.yaml
+
+- runFlow:
+    file: ../TC026_location_search_mode_toggle.yaml
+
+- runFlow:
+    file: ../TC027_location_search_query_clear.yaml

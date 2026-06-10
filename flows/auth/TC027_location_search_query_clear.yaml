@@ -1,0 +1,73 @@
+appId: ${APP_ID}
+name: "TC027 — Location: Typing in search input shows clear icon; tapping it empties query"
+tags:
+  - regression
+  - auth
+  - new-user
+  - location
+
+# Source: LocationSelector.tsx renderSearchScreen() — the clear-search
+# CloseIcon is only rendered when `searchQuery.length > 0`. Tap clears
+# the controlled state.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Unique per-run new-user phone + email so the backend keeps routing this as a new user
+- runScript:
+    file: ../../scripts/generate_unique_user.js
+
+- runFlow:
+    file: ../../reusable/complete_login.yaml
+    env:
+      PHONE_NUMBER: "${output.UNIQUE_PHONE}"
+      OTP_CODE: "${VALID_OTP}"
+
+- runFlow:
+    file: ../../reusable/enter_gym_details.yaml
+    env:
+      GYM_NAME: "${TEST_GYM_NAME}"
+      CONTACT_NAME: "${TEST_CONTACT_NAME}"
+      EMAIL: "${output.UNIQUE_EMAIL}"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "tap_search_facade"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_search_mode"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "enter_search_query"
+      SEARCH_QUERY: "Bangalore"
+
+- takeScreenshot: "TC027_query_typed"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "assert_clear_visible"
+
+- runFlow:
+    file: ../../pages/LocationSelectionPage.yaml
+    env:
+      ACTION: "tap_clear_search"
+
+# After clear: the X must disappear (query empty)
+- assertNotVisible:
+    id: "clear-search"
+
+- takeScreenshot: "TC027_query_cleared"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

@@ -1,0 +1,78 @@
+appId: ${APP_ID}
+name: "TC023 — Gym Details: Email format validation rejects malformed addresses"
+tags:
+  - regression
+  - auth
+  - new-user
+  - gym-details
+  - negative
+
+# Source: EnterGymDetailsScreen.tsx — EMAIL_REGEX enforces a standard
+# local@domain.tld pattern. Malformed inputs surface "Enter a valid email
+# address" on blur (form mode is 'onBlur').
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+# Unique per-run new-user phone so the backend keeps routing this as a new user
+- runScript:
+    file: ../../scripts/generate_unique_user.js
+
+- runFlow:
+    file: ../../reusable/complete_login.yaml
+    env:
+      PHONE_NUMBER: "${output.UNIQUE_PHONE}"
+      OTP_CODE: "${VALID_OTP}"
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+# Case 1: no @
+- tapOn:
+    id: "email-input"
+- inputText: "arya.example.com"
+# Tapping another field blurs email and triggers the onBlur validation
+- tapOn:
+    id: "contact-name-input"
+- hideKeyboard
+
+# Scroll up until the email validation message is visible
+- scrollUntilVisible:
+    element:
+      text: "Enter a valid email address"
+    direction: UP
+
+- takeScreenshot: "TC023_invalid_email_no_at"
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_email_error"
+
+# Case 2: no TLD
+- tapOn:
+    id: "email-input"
+- eraseText
+- inputText: "arya@example"
+# Tapping another field blurs email and triggers the onBlur validation
+- tapOn:
+    id: "contact-name-input"
+- hideKeyboard
+
+# Scroll up until the email validation message is visible
+- scrollUntilVisible:
+    element:
+      text: "Enter a valid email address"
+    direction: UP
+
+- runFlow:
+    file: ../../pages/EnterGymDetailsPage.yaml
+    env:
+      ACTION: "assert_email_error"
+
+- takeScreenshot: "TC023_invalid_email_no_tld"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

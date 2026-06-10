@@ -1,0 +1,42 @@
+# enter_gym_details — fill all three fields on EnterGymDetailsScreen and continue.
+# Required env vars: GYM_NAME, CONTACT_NAME, EMAIL
+# Precondition: EnterGymDetailsScreen is visible (new-user post-OTP flow).
+# Postcondition: navigation triggered to LocationSelection screen.
+
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      text: "Tell us about your gym"
+    timeout: 10000
+
+- tapOn:
+    id: "gym-name-input"
+- inputText: "${GYM_NAME}"
+- hideKeyboard
+
+- tapOn:
+    id: "contact-name-input"
+- inputText: "${CONTACT_NAME}"
+- hideKeyboard
+
+- tapOn:
+    id: "email-input"
+- inputText: "${EMAIL}"
+- hideKeyboard
+
+- takeScreenshot: "enter_gym_details_filled"
+
+- extendedWaitUntil:
+    visible:
+      id: "gym-details-next-btn"
+      enabled: true
+    timeout: 5000
+
+- tapOn:
+    id: "gym-details-next-btn"
+
+- extendedWaitUntil:
+    notVisible:
+      id: "activity-indicator"
+    timeout: 15000

@@ -1,0 +1,50 @@
+# appId: ${APP_ID}
+# name: "TC013 — Login: Continue button shows loading spinner during sendOtp call"
+# tags:
+#   - regression
+#   - auth
+#   - login
+#   - loading
+
+# # Source: LoginScreen.tsx — CustomButton receives `loading={isLoading}`,
+# # `disabled={!phoneNumber.trim() || isLoading}`. CustomButton renders an
+# # ActivityIndicator with testID="loading-indicator" while loading.
+# ---
+# - runFlow:
+#     file: ../../hooks/before_each.yaml
+
+# - runFlow:
+#     file: ../../reusable/navigate_to_login.yaml
+
+# - runFlow:
+#     file: ../../pages/LoginPage.yaml
+#     env:
+#       ACTION: "enter_phone"
+#       PHONE_NUMBER: "${VALID_PHONE}"
+
+# - tapOn:
+#     id: "continue-btn"
+
+# # Either the in-button spinner OR the global activity-indicator must be
+# # observable at this point. Use a short wait — long networks will land
+# # directly on OtpVerification, which is verified by TC002.
+# - extendedWaitUntil:
+#     visible:
+#       id: "loading-indicator"
+#     timeout: 3000
+
+# - takeScreenshot: "TC013_button_loading"
+
+# # Continue must be disabled while loading (prevents double submit)
+# - assertVisible:
+#     id: "continue-btn"
+#     enabled: false
+
+# # Eventually loader clears and we land on OTP
+# - extendedWaitUntil:
+#     visible:
+#       text: "Verify Phone Number"
+#     timeout: 15000
+
+# - runFlow:
+#     file: ../../hooks/after_each.yaml

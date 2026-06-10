@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+name: "Auth — Location selection suite: new-user location step"
+tags:
+  - regression
+  - auth
+  - new-user
+  - location
+
+# Required env vars:
+#   VALID_PHONE_NEW_USER, VALID_OTP, TEST_GYM_NAME,
+#   TEST_CONTACT_NAME, TEST_EMAIL
+#
+# TC028 requires location permission to be DENIED on the device — leave
+# it out of standard runs unless your CI pre-configures permissions.
+---
+- runFlow:
+    file: ../TC025_location_home_screen.yaml
+
+- runFlow:
+    file: ../TC026_location_search_mode_toggle.yaml
+
+- runFlow:
+    file: ../TC027_location_search_query_clear.yaml

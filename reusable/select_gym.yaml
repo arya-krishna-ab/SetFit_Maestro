@@ -1,0 +1,19 @@
+# select_gym — pick a gym from the post-OTP GymSelectionScreen (multi-gym users).
+# Required env vars: GYM_ID (the gymId returned in the verifyOtp response)
+# Precondition: GymSelectionScreen visible (verifyOtp returned a gyms[] list).
+# Postcondition: navigation triggered toward Onboarding / Main.
+
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "gym-selection-screen"
+    timeout: 10000
+
+- tapOn:
+    id: "gym-selection-item-${GYM_ID}"
+
+- extendedWaitUntil:
+    notVisible:
+      id: "activity-indicator"
+    timeout: 15000

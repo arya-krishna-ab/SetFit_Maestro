@@ -1,0 +1,15 @@
+appId: ${APP_ID}
+name: "Auth — Multi-gym suite: post-OTP GymSelection flow"
+tags:
+  - regression
+  - auth
+  - multi-gym
+
+# Required env vars:
+#   VALID_PHONE_MULTI_GYM, VALID_OTP, TEST_GYM_ID
+---
+- runFlow:
+    file: ../TC029_gym_selection_multi_gym.yaml
+
+- runFlow:
+    file: ../TC030_gym_selection_happy_path.yaml

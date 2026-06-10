@@ -1,0 +1,47 @@
+appId: ${APP_ID}
+name: "TC017 — OTP: Non-digit characters are rejected by each box"
+tags:
+  - regression
+  - auth
+  - otp
+  - negative
+
+# Source: OtpVerificationScreen.tsx handleChange() — guard
+# `if (text && !/^\d+$/.test(text)) return;`. Even though the
+# keyboardType is number-pad, some IMEs / paste can dispatch
+# letters; the screen must drop them silently.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../reusable/enter_phone_number.yaml
+    env:
+      PHONE_NUMBER: "${VALID_PHONE}"
+
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+# Attempt to enter a letter
+- tapOn:
+    id: "otp-input-0"
+- inputText: "a"
+
+- takeScreenshot: "TC017_letter_entered"
+
+# Verify must still be disabled (no digits accepted)
+- assertVisible:
+    id: "verify-btn"
+    enabled: false
+
+# Letter "a" should not appear anywhere on the screen
+- assertNotVisible:
+    text: "a"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

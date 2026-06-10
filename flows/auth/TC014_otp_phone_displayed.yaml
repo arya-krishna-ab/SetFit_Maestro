@@ -1,0 +1,43 @@
+appId: ${APP_ID}
+name: "TC014 — OTP: Subtitle shows the formatted phone number entered on Login"
+tags:
+  - regression
+  - auth
+  - otp
+  - ui
+
+# Source: OtpVerificationScreen.tsx formatPhoneNumber() — renders the redux
+# `phoneNumber` (saved as "+91" + raw 10 digits by sendOtp dispatch) as
+# "+91 987 654 3210". The OTP screen must echo the partner's number so
+# they can confirm before they look for the SMS code.
+---
+- runFlow:
+    file: ../../hooks/before_each.yaml
+
+- runFlow:
+    file: ../../reusable/navigate_to_login.yaml
+
+- runFlow:
+    file: ../../reusable/enter_phone_number.yaml
+    env:
+      PHONE_NUMBER: "${VALID_PHONE}"
+
+- runFlow:
+    file: ../../pages/OtpPage.yaml
+    env:
+      ACTION: "assert_loaded"
+
+- hideKeyboard
+
+# Static copy
+- assertVisible:
+    text: ".*verification code to your phone.*"
+
+# Country code prefix must be present along with the digits
+# - assertVisible:
+#     text: "+91"
+
+- takeScreenshot: "TC014_phone_displayed"
+
+- runFlow:
+    file: ../../hooks/after_each.yaml

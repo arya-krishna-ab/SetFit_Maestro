@@ -1,0 +1,150 @@
+# EnterGymDetailsPage — actions and assertions for EnterGymDetailsScreen.
+# Required env vars: ACTION
+# Optional env vars: GYM_NAME, CONTACT_NAME, EMAIL
+#
+# Supported ACTION values:
+#   assert_loaded           — verify Enter Gym Details screen is rendered
+#   assert_button_disabled  — verify Continue is disabled until all fields filled
+#   enter_gym_name          — clear + type into gym name (GYM_NAME required)
+#   enter_contact_name      — clear + type into contact name (CONTACT_NAME required)
+#   enter_email             — clear + type into email (EMAIL required)
+#   blur_gym_name           — focus a different field to trigger blur validation
+#   tap_continue            — tap the next button
+#   assert_continue_enabled — verify Continue becomes enabled
+#   assert_gym_name_error   — assert validation message for gym name field
+#   assert_contact_name_error — assert validation message for contact name field
+#   assert_email_error      — assert validation message for email field
+#   full_submit             — fill all 3 fields with provided values and tap Continue
+
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_loaded'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "Tell us about your gym"
+          timeout: 10000
+      - assertVisible:
+          text: "Tell us about your gym"
+      - assertVisible:
+          id: "gym-name-input"
+      - assertVisible:
+          id: "contact-name-input"
+      - assertVisible:
+          id: "email-input"
+      - assertVisible:
+          id: "gym-details-next-btn"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_button_disabled'}"
+    commands:
+      - assertVisible:
+          id: "gym-details-next-btn"
+          enabled: false
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_continue_enabled'}"
+    commands:
+      - assertVisible:
+          id: "gym-details-next-btn"
+          enabled: true
+
+- runFlow:
+    when:
+      true: "${ACTION == 'enter_gym_name'}"
+    commands:
+      - tapOn:
+          id: "gym-name-input"
+      - eraseText
+      - inputText: "${GYM_NAME}"
+      - hideKeyboard
+
+- runFlow:
+    when:
+      true: "${ACTION == 'enter_contact_name'}"
+    commands:
+      - tapOn:
+          id: "contact-name-input"
+      - eraseText
+      - inputText: "${CONTACT_NAME}"
+      - hideKeyboard
+
+- runFlow:
+    when:
+      true: "${ACTION == 'enter_email'}"
+    commands:
+      - tapOn:
+          id: "email-input"
+      - eraseText
+      - inputText: "${EMAIL}"
+      - hideKeyboard
+
+- runFlow:
+    when:
+      true: "${ACTION == 'blur_gym_name'}"
+    commands:
+      - tapOn:
+          id: "contact-name-input"
+      - hideKeyboard
+
+- runFlow:
+    when:
+      true: "${ACTION == 'tap_continue' || ACTION == 'full_submit'}"
+    commands:
+      - runFlow:
+          when:
+            true: "${ACTION == 'full_submit'}"
+          commands:
+            - tapOn:
+                id: "gym-name-input"
+            - eraseText
+            - inputText: "${GYM_NAME}"
+            - hideKeyboard
+            - tapOn:
+                id: "contact-name-input"
+            - eraseText
+            - inputText: "${CONTACT_NAME}"
+            - hideKeyboard
+            - tapOn:
+                id: "email-input"
+            - eraseText
+            - inputText: "${EMAIL}"
+            - hideKeyboard
+      - extendedWaitUntil:
+          visible:
+            id: "gym-details-next-btn"
+            enabled: true
+          timeout: 5000
+      - tapOn:
+          id: "gym-details-next-btn"
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_gym_name_error'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "Gym name is required"
+          timeout: 5000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_contact_name_error'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "Name must contain at least 3 characters"
+          timeout: 5000
+
+- runFlow:
+    when:
+      true: "${ACTION == 'assert_email_error'}"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "Enter a valid email address"
+          timeout: 5000
